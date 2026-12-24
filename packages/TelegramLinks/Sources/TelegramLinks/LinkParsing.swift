@@ -615,7 +615,8 @@ private struct SchemeLink {
         if action.hasPrefix("login") {
             return vars["code"].map { .loginCode(link: url, code: $0) } ?? .nothing
         }
-        if let handler = Self.routes[command] ?? Self.prefixes.first(where: { action.hasPrefix($0) }).flatMap({ Self.routes[$0] }) {
+        let exactProxyCommands: Set<String> = ["socks", "proxy", "webproxy", "confirmphone"]
+        let handler = exactProxyCommands.contains(command) ? Self.routes[command] : (Self.routes[command] ?? Self.prefixes.first(where: { action.hasPrefix($0) }).flatMap({ Self.routes[$0] }))
             return options.hasContext ? handler(self) ?? .nothing : .nothing
         }
         guard options.hasContext else { return nil }
